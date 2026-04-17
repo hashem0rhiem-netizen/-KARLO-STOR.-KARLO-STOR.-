@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KARLO STORE | المتجر الاحترافي</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #0046ff; --success: #25d366; --danger: #ff4d4d; --dark: #0a0a0a; --glass: rgba(0, 70, 255, 0.15); }
+        body { font-family: 'Cairo', sans-serif; margin: 0; background-color: #000; color: white; overflow-x: hidden; }
+
+        .video-background { position: fixed; right: 0; bottom: 0; min-width: 100%; min-height: 100%; z-index: -2; object-fit: cover; opacity: 0.5; }
+        .overlay { position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0, 0, 0, 0.85); z-index: -1; }
+        
+        .hero-title { text-align: center; padding: 30px 10px; font-size: 35px; font-weight: 900; color: var(--primary); text-shadow: 0 0 15px var(--primary); }
+        
+        .nav-scroll { display: flex; justify-content: center; background: rgba(5, 10, 25, 0.95); padding: 15px; gap: 10px; position: sticky; top: 0; z-index: 1000; border-bottom: 3px solid var(--primary); }
+        .tab-btn { background: #000; border: 1px solid #333; color: #fff; padding: 10px 20px; border-radius: 12px; cursor: pointer; font-weight: bold; transition: 0.3s; font-family: 'Cairo'; }
+        .tab-btn.active { background: var(--primary); border-color: #fff; box-shadow: 0 0 15px var(--primary); }
+
+        .section { display: none; padding: 20px; max-width: 1000px; margin: auto; }
+        .section.active { display: block; }
+
+        .category-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 15px; }
+        .cat-card { background: rgba(0, 20, 60, 0.6); border: 2px solid var(--primary); border-radius: 15px; padding: 25px; text-align: center; cursor: pointer; font-weight: 900; transition: 0.3s; backdrop-filter: blur(5px); }
+        .cat-card:hover { transform: scale(1.05); background: var(--primary); }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 15px; }
+        .card { background: rgba(10, 10, 10, 0.8); border: 1px solid #222; border-radius: 20px; padding: 12px; text-align: center; border-bottom: 4px solid var(--primary); transition: 0.3s; }
+        .card img { width: 100%; height: 130px; border-radius: 15px; object-fit: cover; }
+        
+        .k-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); display: none; justify-content: center; align-items: center; z-index: 5000; backdrop-filter: blur(10px); }
+        .k-box { width: 90%; max-width: 400px; background: #050a1f; border: 2px solid var(--primary); border-radius: 25px; padding: 25px; text-align: center; box-shadow: 0 0 30px rgba(0, 70, 255, 0.4); animation: zoomIn 0.3s; }
+        @keyframes zoomIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        
+        .k-box h3 { color: var(--primary); margin-top: 0; font-size: 22px; }
+        .k-box p { color: #ccc; line-height: 1.6; }
+        .k-input { width: 100%; padding: 12px; margin: 15px 0; background: rgba(0,0,0,0.5); border: 1px solid var(--primary); color: white; border-radius: 12px; font-family: 'Cairo'; text-align: center; font-size: 16px; }
+        
+        .btn-k { width: 100%; padding: 12px; border-radius: 12px; border: none; font-weight: 900; cursor: pointer; font-family: 'Cairo'; font-size: 16px; margin-top: 10px; transition: 0.3s; }
+        .btn-next { background: var(--primary); color: white; }
+        .btn-close { background: #222; color: #888; margin-top: 5px; font-size: 12px; }
+
+        .admin-dashboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+        .admin-box { background: #050505; border: 2px solid #222; border-radius: 20px; padding: 20px; text-align: center; cursor: pointer; transition: 0.3s; }
+        .admin-box:hover { border-color: var(--primary); }
+        .form-container { display: none; background: #000; border-top: 1px solid #222; padding-top: 15px; margin-top: 15px; max-height: 400px; overflow-y: auto; }
+
+        .order-card { background: #0a0a0a; border: 1px solid #222; padding: 15px; border-radius: 15px; margin-bottom: 10px; border-right: 5px solid var(--primary); text-align: right; }
+        .order-card.done { border-right-color: var(--success); }
+
+        .admin-lock { position: fixed; bottom: 20px; left: 20px; width: 45px; height: 45px; background: rgba(0,0,0,0.8); border: 1px solid #444; border-radius: 50%; display: flex; justify-content: center; align-items: center; cursor: pointer; z-index: 2000; }
+        .floating-add { position: fixed; bottom: 80px; right: 20px; background: var(--success); width: 60px; height: 60px; border-radius: 50%; display: flex; justify-content: center; align-items: center; box-shadow: 0 0 15px var(--success); cursor: pointer; z-index: 100; text-decoration: none; color: white; font-size: 12px; text-align: center; font-weight: bold; }
+        
+        input { width: 90%; padding: 10px; margin: 5px 0; background: #111; border: 1px solid #333; color: #fff; border-radius: 8px; font-family: 'Cairo'; }
+    </style>
+</head>
+<body>
+
+<video autoplay loop muted playsinline class="video-background"><source src="https://assets.mixkit.co/videos/preview/mixkit-starry-night-sky-over-mountains-and-aurora-2003-large.mp4" type="video/mp4"></video>
+<div class="overlay"></div>
+
+<div id="kModal" class="k-modal">
+    <div class="k-box">
+        <h3 id="mTitle">عنوان الرسالة</h3>
+        <p id="mDesc">وصف هنا...</p>
+        <div id="mInputContainer"></div>
+        <button id="mBtn" class="btn-k btn-next">التالي</button>
+        <button onclick="closeKModal()" class="btn-k btn-close">إلغاء الطلب</button>
+    </div>
+</div>
+
+<div id="user-ui">
+    <div class="hero-title">KARLO STORE</div>
+    <div class="nav-scroll">
+        <button class="tab-btn active" onclick="showTab('ship-sec', this)">⚡ الشحن</button>
+        <button class="tab-btn" onclick="showTab('acc-sec', this)">👤 الحسابات</button>
+    </div>
+
+    <div id="ship-sec" class="section active">
+        <div id="ship-cats"><div class="category-grid" id="shipCatsGrid"></div></div>
+        <div id="ship-items" style="display:none;"><button onclick="back('ship')" style="color:var(--primary); background:none; border:1px solid var(--primary); padding:5px 15px; cursor:pointer; border-radius:8px; margin-bottom:15px;">⬅ عودة</button><div class="grid" id="shipGrid"></div></div>
+    </div>
+
+    <div id="acc-sec" class="section">
+        <a href="https://wa.me/218934551020?text=أريد نشر" class="floating-add">أريد<br>نشر</a>
+        <div id="acc-cats"><div class="category-grid" id="accCatsGrid"></div></div>
+        <div id="acc-items" style="display:none;"><button onclick="back('acc')" style="color:var(--primary); background:none; border:1px solid var(--primary); padding:5px 15px; cursor:pointer; border-radius:8px; margin-bottom:15px;">⬅ عودة</button><div class="grid" id="accGrid"></div></div>
+    </div>
+</div>
+
+<div id="admin-sec" class="section">
+    <h2 style="text-align:center; color:var(--primary);">غرفة التحكم 🔐</h2>
+    <div class="admin-dashboard">
+        <div class="admin-box" onclick="toggleF('f1')">💎 إضافة شحن<div id="f1" class="form-container" onclick="event.stopPropagation()">
+            <input type="text" id="g1" placeholder="اسم اللعبة"><input type="text" id="n1" placeholder="وصف البكج"><input type="number" id="p1" placeholder="السعر">
+            <input type="file" id="i1" accept="image/*"><button class="btn-k btn-next" onclick="upload('game')">نشر</button>
+        </div></div>
+
+        <div class="admin-box" onclick="toggleF('f2')">🚀 إضافة حسابات<div id="f2" class="form-container" onclick="event.stopPropagation()">
+            <input type="text" id="g2" placeholder="النوع"><input type="text" id="n2" placeholder="الوصف"><input type="number" id="p2" placeholder="السعر">
+            <input type="file" id="i2" accept="image/*"><button class="btn-k btn-next" onclick="upload('acc')">نشر</button>
+        </div></div>
+
+        <div class="admin-box" onclick="toggleF('f-prod')">إدارة المنتجات ✍🏻<div id="f-prod" class="form-container" onclick="event.stopPropagation()">
+            <div id="manage-products-list"></div>
+        </div></div>
+
+        <div class="admin-box" onclick="toggleF('f-acc')">إدارة الحسابات 📍<div id="f-acc" class="form-container" onclick="event.stopPropagation()">
+            <div id="manage-accounts-list"></div>
+        </div></div>
+
+        <div class="admin-box" onclick="toggleF('f3')">🔁 الطلبات الجارية<div id="f3" class="form-container" onclick="event.stopPropagation()"><div id="pOrders"></div></div></div>
+        <div class="admin-box" onclick="toggleF('f4')">📦 الطلبات المنتهية<div id="f4" class="form-container" onclick="event.stopPropagation()"><div id="dOrders"></div></div></div>
+    </div>
+    <button onclick="location.reload()" class="btn-k btn-close">خروج من الإدارة</button>
+</div>
+
+<div class="admin-lock" onclick="enterAdmin()">🔐</div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getFirestore, collection, addDoc, onSnapshot, doc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+
+    const firebaseConfig = { apiKey: "AIzaSyD2O2FyQLZ-fUmO0ioQreTEiROljKiEZk0", authDomain: "karlo-stor-2e7f5.firebaseapp.com", projectId: "karlo-stor-2e7f5" };
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    let items = [];
+
+    onSnapshot(collection(db, "items"), (snap) => {
+        items = []; const sC = new Set(), aC = new Set();
+        const prodList = document.getElementById('manage-products-list');
+        const accList = document.getElementById('manage-accounts-list');
+        prodList.innerHTML = ""; accList.innerHTML = "";
+
+        snap.forEach(d => { 
+            const i = {id:d.id, ...d.data()}; 
+            items.push(i); 
+            if(i.type==='game') sC.add(i.game); else aC.add(i.game);
+
+            const manageHtml = `
+                <div style="border:1px solid #222; padding:10px; margin-bottom:8px; border-radius:12px; background:#050505; text-align:right; font-size:13px;">
+                    <img src="${i.img}" style="width:30px; height:30px; border-radius:5px; vertical-align:middle; margin-left:8px;">
+                    <b>${i.name}</b> <br> السعر: ${i.price} د.ل
+                    <div style="margin-top:8px; display:flex; gap:5px;">
+                        <button onclick="editPrice('${d.id}', '${i.price}')" style="flex:1; background:orange; border:none; color:white; border-radius:5px; padding:4px; cursor:pointer;">تعديل</button>
+                        <button onclick="deleteItem('${d.id}')" style="flex:1; background:red; border:none; color:white; border-radius:5px; padding:4px; cursor:pointer;">حذف</button>
+                    </div>
+                </div>`;
+            if(i.type === 'game') prodList.innerHTML += manageHtml; else accList.innerHTML += manageHtml;
+        });
+        render('shipCatsGrid', Array.from(sC), 'ship'); render('accCatsGrid', Array.from(aC), 'acc');
+    });
+
+    function render(id, cats, m) {
+        const g = document.getElementById(id); g.innerHTML = "";
+        cats.forEach(c => { g.innerHTML += `<div class="cat-card" onclick="openG('${c}','${m}')">${c}</div>`; });
+    }
+
+    // تعديل وظيفة فتح القائمة للتمييز بين الشحن والحسابات
+    window.openG = (g, m) => {
+        const type = (m === 'ship' ? 'game' : 'acc');
+        document.getElementById(m+'-cats').style.display="none"; 
+        document.getElementById(m+'-items').style.display="block";
+        const gr = document.getElementById(m==='ship'?'shipGrid':'accGrid'); 
+        gr.innerHTML = "";
+
+        items.filter(i => i.game===g && i.type===type).forEach(i => {
+            // التحقق: إذا كان المنتج "حساب"، يتم استدعاء الواتساب، وإذا كان "شحن" يستدعي الـ Flow
+            const action = (type === 'acc') 
+                ? `contactWhatsApp('${i.name}', '${i.price}')` 
+                : `startFlow('${i.game}','${i.name}',${i.price})`;
+            
+            const btnLabel = (type === 'acc') ? 'شراء عبر واتساب' : 'شراء';
+
+            gr.innerHTML += `<div class="card"><img src="${i.img}"><h4>${i.name}</h4><b>${i.price} د.ل</b><button class="btn-k btn-next" onclick="${action}">${btnLabel}</button></div>`;
+        });
+    };
+
+    // وظيفة التواصل للواتساب (للحسابات فقط)
+    window.contactWhatsApp = (name, price) => {
+        const phone = "218934551020";
+        const message = `أهلاً KARLO STORE، أريد شراء الحساب التالي:\nالمنتج: ${name}\nالسعر: ${price} د.ل`;
+        window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank');
+    };
+
+    // نظام الرسائل (لشحن الألعاب فقط)
+    window.startFlow = async (game, name, price) => {
+        const modal = document.getElementById('kModal');
+        const title = document.getElementById('mTitle');
+        const desc = document.getElementById('mDesc');
+        const inpBox = document.getElementById('mInputContainer');
+        const btn = document.getElementById('mBtn');
+        modal.style.display = 'flex'; btn.style.display = 'block';
+
+        title.innerText = "الكمية المطلوبة";
+        desc.innerText = `أدخل عدد مرات تكرار بكج (${name})`;
+        inpBox.innerHTML = `<input type="number" id="kQty" class="k-input" value="1" min="1">`;
+        
+        btn.onclick = () => {
+            const qty = document.getElementById('kQty').value;
+            if(!qty || qty <= 0) return;
+            const total = qty * price;
+            title.innerText = "تأكيد الطلب 🧾";
+            desc.innerText = `الإجمالي هو: ${total} د.ل\nيرجى إدخال الآيدي (ID):`;
+            inpBox.innerHTML = `<input type="text" id="kID" class="k-input" placeholder="أدخل ID هنا">`;
+            
+            btn.onclick = () => {
+                const pID = document.getElementById('kID').value;
+                if(!pID) return;
+                title.innerText = "طرق الدفع 💰";
+                desc.innerHTML = `يرجى التحويل إلى:\n<br><b>مدار:</b> 0934551020\n<br><b>ليبيانا:</b> 0922131336`;
+                inpBox.innerHTML = `<p style='color:var(--primary)'>بعد التحويل، اضغط التالي</p>`;
+                
+                btn.onclick = () => {
+                    title.innerText = "تأكيد الدفع 📱";
+                    desc.innerText = "أدخل الرقم الذي حولت منه:";
+                    inpBox.innerHTML = `<input type="text" id="kPhone" class="k-input" placeholder="رقم الهاتف">`;
+                    
+                    btn.onclick = async () => {
+                        const phone = document.getElementById('kPhone').value;
+                        if(!phone) return;
+                        title.innerText = "جاري الإرسال... ⏳";
+                        btn.style.display = 'none';
+                        const dRef = await addDoc(collection(db, "orders"), {
+                            game, name, amount: qty, playerID: pID, phone, totalPrice: total, status: 'pending', time: serverTimestamp()
+                        });
+                        localStorage.setItem('my_order', dRef.id);
+                        checkStatus();
+                    };
+                };
+            };
+        };
+    };
+
+    window.closeKModal = () => { document.getElementById('kModal').style.display = 'none'; };
+
+    function checkStatus() {
+        const id = localStorage.getItem('my_order');
+        if(id) {
+            onSnapshot(doc(db, "orders", id), (d) => {
+                if(d.exists() && d.data().status === 'done') {
+                    document.getElementById('kModal').style.display = 'flex';
+                    document.getElementById('mTitle').innerText = "تم الشحن! ✅";
+                    document.getElementById('mDesc').innerText = "تمت العملية بنجاح.";
+                    document.getElementById('mInputContainer').innerHTML = "<div style='font-size:50px'>✅</div>";
+                    document.getElementById('mBtn').style.display = 'block';
+                    document.getElementById('mBtn').innerText = "إغلاق";
+                    document.getElementById('mBtn').onclick = () => { localStorage.removeItem('my_order'); closeKModal(); };
+                }
+            });
+        }
+    }
+    checkStatus();
+
+    onSnapshot(collection(db, "orders"), (snap) => {
+        const pB = document.getElementById('pOrders'); const dB = document.getElementById('dOrders');
+        pB.innerHTML = ""; dB.innerHTML = "";
+        snap.forEach(d => {
+            const o = d.data();
+            const h = `<div class="order-card"><b>${o.game}</b> (${o.amount})<br>ID: ${o.playerID}<br>هاتف: ${o.phone}<br>
+                ${o.status==='pending'?`<button class="btn-k btn-next" onclick="approve('${d.id}')">تم ✅</button><button onclick="del('${d.id}')" style="color:red; background:none; border:none;">حذف</button>`:''}</div>`;
+            if(o.status==='pending') pB.innerHTML += h; else dB.innerHTML += h;
+        });
+    });
+
+    window.approve = async (id) => { if(confirm("تم؟")) await updateDoc(doc(db, "orders", id), { status: 'done' }); };
+    window.del = async (id) => { if(confirm("حذف؟")) await deleteDoc(doc(db, "orders", id)); };
+    window.deleteItem = async (id) => { if(confirm("حذف المنتج نهائياً؟")) await deleteDoc(doc(db, "items", id)); };
+    window.editPrice = async (id, oldP) => { 
+        const nP = prompt("السعر الجديد:", oldP); 
+        if(nP) await updateDoc(doc(db, "items", id), { price: nP }); 
+    };
+
+    window.upload = async (type) => {
+        const s = type==='game'?'1':'2';
+        const g = document.getElementById('g'+s).value, n = document.getElementById('n'+s).value, p = document.getElementById('p'+s).value, i = document.getElementById('i'+s).files[0];
+        if(!g || !n || !p || !i) return alert("أكمل البيانات");
+        const r = new FileReader(); r.readAsDataURL(i);
+        r.onload = async () => { await addDoc(collection(db, "items"), { game:g, name:n, price:p, type, img:r.result }); alert("تم النشر!"); };
+    };
+</script>
+
+<script>
+    function toggleF(id) { 
+        const f = document.getElementById(id); 
+        const isVisible = f.style.display === 'block';
+        document.querySelectorAll('.form-container').forEach(el => el.style.display = 'none');
+        f.style.display = isVisible ? 'none' : 'block'; 
+    }
+    function showTab(id, b) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        b.classList.add('active');
+        document.getElementById('user-ui').style.display='block';
+        document.getElementById('admin-sec').classList.remove('active');
+    }
+    function enterAdmin() {
+        if(prompt("الرمز:") === 'KARL-STORE-2026-ULTRA99') {
+            document.getElementById('user-ui').style.display='none';
+            document.getElementById('admin-sec').classList.add('active');
+        }
+    }
+    window.back = (m) => { document.getElementById(m+'-items').style.display="none"; document.getElementById(m+'-cats').style.display="block"; };
+</script>
+</body>
+</html>
